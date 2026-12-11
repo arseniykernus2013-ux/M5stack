@@ -2,24 +2,30 @@ name: Build M5StickC Plus2 Firmware
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
       - name: Install PlatformIO
-        run: pip install platformio
+        run: pip install -U platformio
+
       - name: Build Firmware
         run: pio run
+
       - name: Upload Firmware Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: m5stick-firmware
-          path: .pio/build/m5stack-stickc-plus2/firmware.bin
-          
+          name: firmware
+          path: .pio/build/m5stick-c-plus2/firmware.bin
