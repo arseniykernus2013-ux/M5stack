@@ -14,7 +14,7 @@ static constexpr const size_t record_samplerate = 16000;
 static int16_t *rec_data;
 
 void setup() {
-    auto cfg = StickCP2.config();
+    auto cfg = M5.config();
     StickCP2.begin(cfg);
     StickCP2.Display.setRotation(1);
     StickCP2.Display.setTextSize(2);
