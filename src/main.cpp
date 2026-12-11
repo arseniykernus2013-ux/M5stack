@@ -1,11 +1,11 @@
-#include <M5StickCPlus2.h>
+##include <M5Unified.h>
 #include <WiFi.h>
 #include <WiFiManager.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
 
 // Актуальный IP-адрес и порт твоего сервера в Termux
-const char* serverUrl = "http://192.168.0.5:5000/ask";
+const char* serverUrl = "http://192.168.0";
 
 static constexpr const size_t record_number = 256;
 static constexpr const size_t record_length = 240;
@@ -15,58 +15,58 @@ static int16_t *rec_data;
 
 void setup() {
     auto cfg = M5.config();
-    StickCP2.begin(cfg);
-    StickCP2.Display.setRotation(1);
-    StickCP2.Display.setTextSize(2);
-    StickCP2.Display.fillScreen(BLACK);
-    StickCP2.Display.setCursor(10, 10);
-    StickCP2.Display.println("Wi-Fi Setup...");
+    M5.begin(cfg);
+    M5.Display.setRotation(1);
+    M5.Display.setTextSize(2);
+    M5.Display.fillScreen(BLACK);
+    M5.Display.setCursor(10, 10);
+    M5.Display.println("Wi-Fi Setup...");
 
     // Настройка Wi-Fi через точку доступа
     WiFiManager wm;
     if (!wm.autoConnect("PocketAI_Setup")) {
-        StickCP2.Display.println("WiFi Failed!");
+        M5.Display.println("WiFi Failed!");
         delay(3000);
         ESP.restart();
     }
 
-    StickCP2.Display.fillScreen(BLACK);
-    StickCP2.Display.setCursor(10, 10);
-    StickCP2.Display.println("PocketAI Ready!");
-    StickCP2.Display.println("Hold M5 to talk");
+    M5.Display.fillScreen(BLACK);
+    M5.Display.setCursor(10, 10);
+    M5.Display.println("PocketAI Ready!");
+    M5.Display.println("Hold M5 to talk");
 
     // Выделение памяти под запись звука
     rec_data = (int16_t*)heap_caps_malloc(record_size * sizeof(int16_t), MALLOC_CAP_8BIT);
     memset(rec_data, 0, record_size * sizeof(int16_t));
     
-    // Включаем встроенный микрофон
-    StickCP2.Mic.begin();
+    // Включаем встроенный микрофон M5StickC Plus2
+    M5.Mic.begin();
 }
 
 void loop() {
-    StickCP2.update();
+    M5.update();
 
     // Если зажата большая кнопка M5 (BtnA)
-    if (StickCP2.BtnA.wasPressed()) {
-        StickCP2.Display.fillScreen(BLACK);
-        StickCP2.Display.setCursor(10, 10);
-        StickCP2.Display.setTextColor(RED);
-        StickCP2.Display.println("Listening...");
-        StickCP2.Display.setTextColor(WHITE);
+    if (M5.BtnA.wasPressed()) {
+        M5.Display.fillScreen(BLACK);
+        M5.Display.setCursor(10, 10);
+        M5.Display.setTextColor(RED);
+        M5.Display.println("Listening...");
+        M5.Display.setTextColor(WHITE);
 
         // Запись аудио с микрофона
         size_t recorded = 0;
-        while (StickCP2.BtnA.isPressed() && recorded < record_size) {
-            StickCP2.update();
+        while (M5.BtnA.isPressed() && recorded < record_size) {
+            M5.update();
             size_t to_read = (record_size - recorded >= record_length) ? record_length : (record_size - recorded);
-            if (StickCP2.Mic.record(&rec_data[recorded], to_read, record_samplerate)) {
+            if (M5.Mic.record(&rec_data[recorded], to_read, record_samplerate)) {
                 recorded += to_read;
             }
         }
 
-        StickCP2.Display.fillScreen(BLACK);
-        StickCP2.Display.setCursor(10, 10);
-        StickCP2.Display.println("Thinking...");
+        M5.Display.fillScreen(BLACK);
+        M5.Display.setCursor(10, 10);
+        M5.Display.println("Thinking...");
 
         // Отправка аудио на сервер
         if (WiFi.status() == WL_CONNECTED && recorded > 0) {
@@ -77,8 +77,8 @@ void loop() {
 
             int httpResponseCode = http.POST((uint8_t*)rec_data, recorded * sizeof(int16_t));
 
-            StickCP2.Display.fillScreen(BLACK);
-            StickCP2.Display.setCursor(10, 10);
+            M5.Display.fillScreen(BLACK);
+            M5.Display.setCursor(10, 10);
 
             if (httpResponseCode > 0) {
                 String response = http.getString();
@@ -86,13 +86,13 @@ void loop() {
                 DeserializationError error = deserializeJson(doc, response);
 
                 if (!error && doc["answer"].is<const char*>()) {
-                    StickCP2.Display.println(doc["answer"].as<const char*>());
+                    M5.Display.println(doc["answer"].as<const char*>());
                 } else {
-                    StickCP2.Display.println(response);
+                    M5.Display.println(response);
                 }
             } else {
-                StickCP2.Display.print("Err: ");
-                StickCP2.Display.println(httpResponseCode);
+                M5.Display.print("Err: ");
+                M5.Display.println(httpResponseCode);
             }
             http.end();
         }
