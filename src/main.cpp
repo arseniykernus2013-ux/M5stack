@@ -1,8 +1,8 @@
-##include <M5Unified.h>
 #include <WiFi.h>
 #include <WiFiManager.h>
 #include <HTTPClient.h>
 #include <ArduinoJson.h>
+#include <M5Unified.h>
 
 // Актуальный IP-адрес и порт твоего сервера в Termux
 const char* serverUrl = "http://192.168.0";
