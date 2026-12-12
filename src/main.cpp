@@ -5,7 +5,8 @@
 #include <M5Unified.h>
 
 // Актуальный IP-адрес и порт твоего сервера в Termux
-const char* serverUrl = "http://192.168.0";
+const char* serverUrl = "http://192.168.0.5:5000/ask
+";
 
 static constexpr const size_t record_number = 256;
 static constexpr const size_t record_length = 240;
